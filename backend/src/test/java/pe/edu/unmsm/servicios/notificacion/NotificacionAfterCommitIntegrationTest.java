@@ -70,7 +70,7 @@ class NotificacionAfterCommitIntegrationTest {
     }
 
     private Usuario crearUsuario(String nombre, String correo, String rol, Integer areaId) {
-        Usuario u = usuarioService.crear(nombre, correo, "Clave12345", rol, areaId);
+        Usuario u = usuarioService.crear(nombre, correo, "Clave2026#segura", rol, areaId);
         usuariosCreados.add(u.getId());
         return u;
     }

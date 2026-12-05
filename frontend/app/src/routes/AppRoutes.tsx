@@ -15,6 +15,7 @@ import { MisReservasPage } from '../pages/reservas/MisReservasPage';
 import { AprobacionReservasPage } from '../pages/reservas/AprobacionReservasPage';
 import { DashboardPage } from '../pages/dashboard/DashboardPage';
 import { AdminPage } from '../pages/admin/AdminPage';
+import { CambiarPasswordPage } from '../pages/CambiarPasswordPage';
 import { NoEncontradaPage, SinPermisoPage } from '../pages/SinPermisoPage';
 import { inicioPara, rolesDe } from './menu';
 import { RequireAuth } from './RequireAuth';
@@ -71,6 +72,8 @@ export function AppRoutes() {
           element={protegida('/admin', <AdminPage />)}
         />
         <Route path="/notificaciones" element={<NotificacionesPage />} />
+        {/* Available to every role and not part of the menu: it is reached from the account. */}
+        <Route path="/cambiar-password" element={<CambiarPasswordPage />} />
         <Route path="/sin-permiso" element={<SinPermisoPage />} />
         <Route path="*" element={<NoEncontradaPage />} />
       </Route>

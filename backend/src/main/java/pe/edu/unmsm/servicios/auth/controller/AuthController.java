@@ -33,6 +33,9 @@ import pe.edu.unmsm.servicios.usuario.dto.UsuarioResponse;
 @Tag(name = "Autenticación", description = "HU-01, HU-02, HU-03")
 public class AuthController {
 
+    /** Shared rate-limit bucket for sign-up probing, keyed by IP instead of by account. */
+    private static final String CLAVE_REGISTRO = "registro";
+
     private final AuthService authService;
     private final LoginRateLimiter loginRateLimiter;
 
@@ -71,11 +74,25 @@ public class AuthController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Usuario registrado exitosamente"),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Correo ya registrado", content = @Content)
+            @ApiResponse(responseCode = "409", description = "Correo ya registrado", content = @Content),
+            @ApiResponse(responseCode = "429", description = "Demasiados intentos de registro desde la misma IP", content = @Content)
     })
-    public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody RegistroRequest request) {
-        UsuarioResponse usuario = authService.registrar(request);
-        return ResponseEntity.created(URI.create("/api/auth/me")).body(usuario);
+    public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody RegistroRequest request,
+            HttpServletRequest httpRequest) {
+        // The 409 for a duplicate email lets anyone probe which accounts exist. Keeping it is a
+        // deliberate usability choice (there is no confirmation email), so the probing itself is
+        // rate limited per IP: a repeated conflict counts as a failed attempt.
+        String ip = httpRequest.getRemoteAddr();
+        loginRateLimiter.verificarPermitido(ip, CLAVE_REGISTRO);
+        try {
+            UsuarioResponse usuario = authService.registrar(request);
+            return ResponseEntity.created(URI.create("/api/auth/me")).body(usuario);
+        } catch (BusinessException ex) {
+            if (ex.getStatus() == HttpStatus.CONFLICT) {
+                loginRateLimiter.registrarFallo(ip, CLAVE_REGISTRO);
+            }
+            throw ex;
+        }
     }
 
     @GetMapping("/me")

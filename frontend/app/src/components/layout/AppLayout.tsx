@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 
 import { NOTIFICACIONES_ACTUALIZADAS, notificaciones } from '../../api/notificaciones';
 import { useAuth } from '../../auth/useAuth';
@@ -8,8 +8,11 @@ import './AppLayout.css';
 
 const INTERVALO_CAMPANA_MS = 30_000;
 
+const RUTA_CAMBIO_PASSWORD = '/cambiar-password';
+
 export function AppLayout() {
-  const { usuario, cerrarSesion } = useAuth();
+  const { usuario, cerrarSesion, avisoExpiracion, descartarAviso } = useAuth();
+  const location = useLocation();
   const [noLeidas, setNoLeidas] = useState(0);
 
   const cargarNoLeidas = useCallback(() => {
@@ -39,6 +42,12 @@ export function AppLayout() {
 
   if (!usuario) {
     return null;
+  }
+
+  // A password chosen by somebody else is a temporary one: nothing else is reachable until
+  // the user replaces it. The backend still enforces its own rules on every endpoint.
+  if (usuario.debeCambiarPassword && location.pathname !== RUTA_CAMBIO_PASSWORD) {
+    return <Navigate to={RUTA_CAMBIO_PASSWORD} replace />;
   }
 
   const etiquetaNotificaciones =
@@ -77,7 +86,10 @@ export function AppLayout() {
             )}
           </NavLink>
           <span className="layout-usuario-nombre">{usuario.nombre}</span>
-          <button type="button" className="btn layout-salir" onClick={cerrarSesion}>
+          <NavLink to={RUTA_CAMBIO_PASSWORD} className="layout-cuenta">
+            Cambiar contraseña
+          </NavLink>
+          <button type="button" className="btn layout-salir" onClick={() => cerrarSesion()}>
             Salir
           </button>
         </div>
@@ -96,6 +108,14 @@ export function AppLayout() {
       </nav>
 
       <main className="layout-contenido">
+        {avisoExpiracion && (
+          <div className="alerta-error layout-aviso" role="status">
+            <span>{avisoExpiracion}</span>
+            <button type="button" className="btn layout-aviso-cerrar" onClick={descartarAviso}>
+              Entendido
+            </button>
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

@@ -55,11 +55,11 @@ class SolicitudIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        ana = jwt.generar(usuarioService.crear("Ana", "ana@unmsm.edu.pe", "Clave12345", "SOLICITANTE", null));
-        beto = jwt.generar(usuarioService.crear("Beto", "beto@unmsm.edu.pe", "Clave12345", "SOLICITANTE", null));
-        supervisor = jwt.generar(usuarioService.crear("Sup", "sup@unmsm.edu.pe", "Clave12345", "SUPERVISOR", null));
+        ana = jwt.generar(usuarioService.crear("Ana", "ana@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null));
+        beto = jwt.generar(usuarioService.crear("Beto", "beto@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null));
+        supervisor = jwt.generar(usuarioService.crear("Sup", "sup@unmsm.edu.pe", "Clave2026#segura", "SUPERVISOR", null));
         int secretariaAcademica = jdbc.queryForObject("SELECT id FROM area WHERE nombre = 'Secretaría académica'", Integer.class);
-        secretaria = jwt.generar(usuarioService.crear("Sec", "sec@unmsm.edu.pe", "Clave12345", "PERSONAL_AREA", secretariaAcademica));
+        secretaria = jwt.generar(usuarioService.crear("Sec", "sec@unmsm.edu.pe", "Clave2026#segura", "PERSONAL_AREA", secretariaAcademica));
         proyector = jdbc.queryForObject("SELECT id FROM tipo_solicitud WHERE nombre LIKE 'Equipo audiovisual%'", Integer.class);
         rectificacionNota = jdbc.queryForObject("SELECT id FROM tipo_solicitud WHERE nombre = 'Rectificación de nota'", Integer.class);
         media = jdbc.queryForObject("SELECT id FROM prioridad WHERE nombre = 'Media'", Integer.class);

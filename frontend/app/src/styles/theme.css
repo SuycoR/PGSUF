@@ -141,3 +141,87 @@ a {
   box-shadow: var(--sombra);
   padding: 1.5rem;
 }
+
+/* Password field: the show/hide button sits inside the input box. */
+.campo-password {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.campo-password input {
+  flex: 1;
+  min-width: 0;
+}
+
+.campo-password-toggle {
+  flex: none;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-fondo-alt);
+  color: var(--color-primario);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.campo-password-toggle[aria-pressed='true'] {
+  border-color: var(--color-acento);
+}
+
+/* Strength meter: four bars plus a text label, no chart library. */
+.medidor {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -0.5rem 0 1rem;
+}
+
+.medidor-barras {
+  display: flex;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.medidor-barra {
+  height: 6px;
+  flex: 1;
+  border-radius: 3px;
+  background: var(--color-borde);
+}
+
+.medidor-barra-n1 {
+  background: var(--color-error);
+}
+
+.medidor-barra-n2 {
+  background: #b5651d;
+}
+
+.medidor-barra-n3 {
+  background: var(--color-acento);
+}
+
+.medidor-barra-n4 {
+  background: var(--color-exito);
+}
+
+.medidor-etiqueta {
+  font-size: 0.875rem;
+  color: var(--color-texto-suave);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .medidor {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .medidor-etiqueta {
+    white-space: normal;
+  }
+}

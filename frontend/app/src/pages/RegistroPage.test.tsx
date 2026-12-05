@@ -7,6 +7,8 @@ import { AuthProvider } from '../auth/AuthContext';
 import { AppRoutes } from '../routes/AppRoutes';
 import { validarRegistro } from './validarRegistro';
 
+const PASSWORD = 'Clave2026#segura';
+
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
@@ -21,10 +23,12 @@ function renderRegistro() {
   );
 }
 
+/** The labels carry a required marker, so they are matched by regular expression. */
 async function completar(nombre: string, correo: string, password: string) {
-  await userEvent.type(screen.getByLabelText('Nombre completo'), nombre);
-  await userEvent.type(screen.getByLabelText('Correo institucional'), correo);
-  await userEvent.type(screen.getByLabelText('Contraseña'), password);
+  await userEvent.type(screen.getByLabelText(/Nombre completo/), nombre);
+  await userEvent.type(screen.getByLabelText(/Correo institucional/), correo);
+  await userEvent.type(screen.getByLabelText(/^Contraseña/), password);
+  await userEvent.type(screen.getByLabelText(/Repita la contraseña/), password);
   await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 }
 
@@ -34,12 +38,18 @@ afterEach(() => {
 
 describe('validarRegistro', () => {
   it('accepts valid data', () => {
-    expect(validarRegistro('Ana', 'ana@unmsm.edu.pe', 'Estudiante1')).toEqual({});
+    expect(validarRegistro('Ana', 'ana@unmsm.edu.pe', PASSWORD)).toEqual({});
   });
 
   it('HU-02 scenario 3: rejects a short password', () => {
     expect(validarRegistro('Ana', 'ana@unmsm.edu.pe', 'corta').password).toBe(
-      'La contraseña debe tener entre 8 y 72 caracteres.',
+      'La contraseña debe tener al menos 12 caracteres.',
+    );
+  });
+
+  it('rejects a confirmation that does not match', () => {
+    expect(validarRegistro('Ana', 'ana@unmsm.edu.pe', PASSWORD, 'Otra2026#clave').confirmacion).toBe(
+      'Las contraseñas no coinciden.',
     );
   });
 });
@@ -50,13 +60,13 @@ describe('RegistroPage', () => {
     vi.stubGlobal('fetch', fetchMock);
     renderRegistro();
 
-    await completar('Ana Estudiante', 'ana@unmsm.edu.pe', 'Estudiante1');
+    await completar('Ana Estudiante', 'ana@unmsm.edu.pe', PASSWORD);
 
     expect(await screen.findByRole('status')).toHaveTextContent('Cuenta creada');
     expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/auth/registro');
-    expect(JSON.parse(init.body)).toEqual({ nombre: 'Ana Estudiante', correo: 'ana@unmsm.edu.pe', password: 'Estudiante1' });
+    expect(JSON.parse(init.body)).toEqual({ nombre: 'Ana Estudiante', correo: 'ana@unmsm.edu.pe', password: PASSWORD });
   });
 
   it('HU-02 scenario 2: shows the duplicate email message from the server', async () => {
@@ -65,7 +75,7 @@ describe('RegistroPage', () => {
     ));
     renderRegistro();
 
-    await completar('Ana', 'ana@unmsm.edu.pe', 'Estudiante1');
+    await completar('Ana', 'ana@unmsm.edu.pe', PASSWORD);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El correo ya está registrado.');
   });

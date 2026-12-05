@@ -2,6 +2,7 @@ package pe.edu.unmsm.servicios.usuario.service;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -32,7 +33,8 @@ class AdminInicialRunnerTest {
     void createsTheAdministratorWhenNoneExists() {
         runner("admin@unmsm.edu.pe", "admin", "dev").run(null);
 
-        verify(usuarioService).crear("Administrador", "admin@unmsm.edu.pe", "admin", "ADMIN", null);
+        // true: the environment chose this password, so the administrator must replace it on first sign-in.
+        verify(usuarioService).crear("Administrador", "admin@unmsm.edu.pe", "admin", "ADMIN", null, true);
     }
 
     @Test
@@ -41,14 +43,14 @@ class AdminInicialRunnerTest {
 
         runner("admin@unmsm.edu.pe", "admin", "dev").run(null);
 
-        verify(usuarioService, never()).crear(any(), any(), any(), any(), any());
+        verify(usuarioService, never()).crear(any(), any(), any(), any(), any(), anyBoolean());
     }
 
     @Test
     void doesNothingWhenTheVariablesAreMissing() {
         runner("", "", "dev").run(null);
 
-        verify(usuarioService, never()).crear(any(), any(), any(), any(), any());
+        verify(usuarioService, never()).crear(any(), any(), any(), any(), any(), anyBoolean());
     }
 
     @Test
@@ -56,6 +58,6 @@ class AdminInicialRunnerTest {
         assertThatThrownBy(() -> runner("admin@unmsm.edu.pe", "admin", "prod").run(null))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("too weak");
-        verify(usuarioService, never()).crear(any(), any(), any(), any(), any());
+        verify(usuarioService, never()).crear(any(), any(), any(), any(), any(), anyBoolean());
     }
 }

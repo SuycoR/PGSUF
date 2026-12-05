@@ -77,15 +77,15 @@ class GestionSolicitudesIntegrationTest {
         int secAreaId = jdbc.queryForObject("SELECT id FROM area WHERE nombre = 'Secretaría académica'", Integer.class);
         int matAreaId = jdbc.queryForObject("SELECT id FROM area WHERE nombre = 'Oficina de matrícula'", Integer.class);
 
-        ana = jwt.generar(usuarioService.crear("Ana", "ana.s3@unmsm.edu.pe", "Clave12345", "SOLICITANTE", null));
-        supervisor = jwt.generar(usuarioService.crear("Sup", "sup.s3@unmsm.edu.pe", "Clave12345", "SUPERVISOR", null));
-        Usuario tec1 = usuarioService.crear("Luis Tec", "tec1.s3@unmsm.edu.pe", "Clave12345", "TECNICO", soporteAreaId);
+        ana = jwt.generar(usuarioService.crear("Ana", "ana.s3@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null));
+        supervisor = jwt.generar(usuarioService.crear("Sup", "sup.s3@unmsm.edu.pe", "Clave2026#segura", "SUPERVISOR", null));
+        Usuario tec1 = usuarioService.crear("Luis Tec", "tec1.s3@unmsm.edu.pe", "Clave2026#segura", "TECNICO", soporteAreaId);
         tecnico1Id = tec1.getId();
         tecnico1 = jwt.generar(tec1);
-        tecnico2 = jwt.generar(usuarioService.crear("Pedro Tec", "tec2.s3@unmsm.edu.pe", "Clave12345", "TECNICO", soporteAreaId));
-        secretaria = jwt.generar(usuarioService.crear("Sec", "sec.s3@unmsm.edu.pe", "Clave12345", "PERSONAL_AREA", secAreaId));
-        matricula = jwt.generar(usuarioService.crear("Mat", "mat.s3@unmsm.edu.pe", "Clave12345", "PERSONAL_AREA", matAreaId));
-        admin = jwt.generar(usuarioService.crear("Adm", "adm.s3@unmsm.edu.pe", "Clave12345", "ADMIN", null));
+        tecnico2 = jwt.generar(usuarioService.crear("Pedro Tec", "tec2.s3@unmsm.edu.pe", "Clave2026#segura", "TECNICO", soporteAreaId));
+        secretaria = jwt.generar(usuarioService.crear("Sec", "sec.s3@unmsm.edu.pe", "Clave2026#segura", "PERSONAL_AREA", secAreaId));
+        matricula = jwt.generar(usuarioService.crear("Mat", "mat.s3@unmsm.edu.pe", "Clave2026#segura", "PERSONAL_AREA", matAreaId));
+        admin = jwt.generar(usuarioService.crear("Adm", "adm.s3@unmsm.edu.pe", "Clave2026#segura", "ADMIN", null));
 
         proyector = jdbc.queryForObject("SELECT id FROM tipo_solicitud WHERE nombre LIKE 'Equipo audiovisual%'", Integer.class);
         rectificacionNota = jdbc.queryForObject("SELECT id FROM tipo_solicitud WHERE nombre = 'Rectificación de nota'", Integer.class);

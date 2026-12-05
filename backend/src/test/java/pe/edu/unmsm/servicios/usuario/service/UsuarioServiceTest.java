@@ -56,6 +56,14 @@ class UsuarioServiceTest {
         return area;
     }
 
+    /** A user whose password was chosen by somebody else, as the administrator leaves it. */
+    private Usuario usuarioQueDebeCambiar() {
+        Rol solicitante = rol("SOLICITANTE", false);
+        Usuario usuario = new Usuario("Ana", "ana@unmsm.edu.pe", "hash-actual", solicitante, null, true);
+        when(usuarios.findById(7L)).thenReturn(Optional.of(usuario));
+        return usuario;
+    }
+
     private static void assertCodigo(Runnable accion, String codigo) {
         assertThatThrownBy(accion::run)
                 .isInstanceOf(BusinessException.class)
@@ -66,7 +74,7 @@ class UsuarioServiceTest {
     void storesTheEmailInLowercaseAndThePasswordHashed() {
         rol("SOLICITANTE", false);
 
-        Usuario creado = servicio.crear(" Ana ", "  Ana@UNMSM.edu.pe ", "Secreto123", "SOLICITANTE", null);
+        Usuario creado = servicio.crear(" Ana ", "  Ana@UNMSM.edu.pe ", "Clave2026#segura", "SOLICITANTE", null);
 
         assertThat(creado.getCorreo()).isEqualTo("ana@unmsm.edu.pe");
         assertThat(creado.getNombre()).isEqualTo("Ana");
@@ -77,7 +85,7 @@ class UsuarioServiceTest {
     void rejectsADuplicateEmailIgnoringCase() {
         when(usuarios.existsByCorreo("ana@unmsm.edu.pe")).thenReturn(true);
 
-        assertCodigo(() -> servicio.crear("Ana", "ANA@unmsm.edu.pe", "Secreto123", "SOLICITANTE", null), "CORREO_DUPLICADO");
+        assertCodigo(() -> servicio.crear("Ana", "ANA@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null), "CORREO_DUPLICADO");
         verify(usuarios, never()).save(any());
     }
 
@@ -85,14 +93,14 @@ class UsuarioServiceTest {
     void rn10TechnicianWithoutAreaIsRejected() {
         rol("TECNICO", true);
 
-        assertCodigo(() -> servicio.crear("Tec", "tec@unmsm.edu.pe", "Secreto123", "TECNICO", null), "AREA_OBLIGATORIA");
+        assertCodigo(() -> servicio.crear("Tec", "tec@unmsm.edu.pe", "Clave2026#segura", "TECNICO", null), "AREA_OBLIGATORIA");
     }
 
     @Test
     void rn10SupervisorWithAreaIsRejected() {
         rol("SUPERVISOR", false);
 
-        assertCodigo(() -> servicio.crear("Sup", "sup@unmsm.edu.pe", "Secreto123", "SUPERVISOR", 1), "AREA_NO_PERMITIDA");
+        assertCodigo(() -> servicio.crear("Sup", "sup@unmsm.edu.pe", "Clave2026#segura", "SUPERVISOR", 1), "AREA_NO_PERMITIDA");
     }
 
     @Test
@@ -100,7 +108,7 @@ class UsuarioServiceTest {
         rol("TECNICO", true);
         area(1, false);
 
-        assertCodigo(() -> servicio.crear("Tec", "tec@unmsm.edu.pe", "Secreto123", "TECNICO", 1), "AREA_INVALIDA");
+        assertCodigo(() -> servicio.crear("Tec", "tec@unmsm.edu.pe", "Clave2026#segura", "TECNICO", 1), "AREA_INVALIDA");
     }
 
     @Test
@@ -108,7 +116,7 @@ class UsuarioServiceTest {
         rol("TECNICO", true);
         Area soporte = area(1, true);
 
-        Usuario creado = servicio.crear("Tec", "tec@unmsm.edu.pe", "Secreto123", "TECNICO", 1);
+        Usuario creado = servicio.crear("Tec", "tec@unmsm.edu.pe", "Clave2026#segura", "TECNICO", 1);
 
         assertThat(creado.getArea()).isSameAs(soporte);
     }
@@ -117,6 +125,79 @@ class UsuarioServiceTest {
     void unknownRoleIsRejected() {
         when(roles.findByNombre("JEFE")).thenReturn(Optional.empty());
 
-        assertCodigo(() -> servicio.crear("X", "x@unmsm.edu.pe", "Secreto123", "JEFE", null), "ROL_INVALIDO");
+        assertCodigo(() -> servicio.crear("X", "x@unmsm.edu.pe", "Clave2026#segura", "JEFE", null), "ROL_INVALIDO");
+    }
+
+    @Test
+    void rejectsAPasswordThatBreaksThePolicy() {
+        rol("SOLICITANTE", false);
+
+        assertCodigo(() -> servicio.crear("Ana", "ana@unmsm.edu.pe", "corta", "SOLICITANTE", null),
+                "PASSWORD_INSEGURA");
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void rejectsAPasswordContainingTheUserName() {
+        rol("SOLICITANTE", false);
+
+        assertCodigo(() -> servicio.crear("Rodriguez", "r@unmsm.edu.pe", "Rodriguez2026#", "SOLICITANTE", null),
+                "PASSWORD_INSEGURA");
+    }
+
+    @Test
+    void aUserCreatedByAnAdministratorMustChangeItsPassword() {
+        rol("TECNICO", true);
+        area(1, true);
+
+        Usuario creado = servicio.crear("Tec", "tec@unmsm.edu.pe", "Clave2026#segura", "TECNICO", 1, true);
+
+        assertThat(creado.isDebeCambiarPassword()).isTrue();
+    }
+
+    @Test
+    void aUserWhoSignsUpDoesNotHaveToChangeItsPassword() {
+        rol("SOLICITANTE", false);
+
+        Usuario creado = servicio.crear("Ana", "ana@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null);
+
+        assertThat(creado.isDebeCambiarPassword()).isFalse();
+    }
+
+    @Test
+    void changingThePasswordClearsTheForcedChange() {
+        Usuario usuario = usuarioQueDebeCambiar();
+        when(encoder.matches("Clave2026#segura", "hash-actual")).thenReturn(true);
+
+        servicio.cambiarPassword(7L, "Clave2026#segura", "Otra2026#clave");
+
+        assertThat(usuario.getPasswordHash()).isEqualTo("hash");
+        assertThat(usuario.isDebeCambiarPassword()).isFalse();
+    }
+
+    @Test
+    void rejectsAWrongCurrentPassword() {
+        usuarioQueDebeCambiar();
+        when(encoder.matches(any(), any())).thenReturn(false);
+
+        assertCodigo(() -> servicio.cambiarPassword(7L, "equivocada", "Otra2026#clave"),
+                "PASSWORD_ACTUAL_INVALIDA");
+    }
+
+    @Test
+    void rejectsReusingTheCurrentPassword() {
+        usuarioQueDebeCambiar();
+        when(encoder.matches("Clave2026#segura", "hash-actual")).thenReturn(true);
+
+        assertCodigo(() -> servicio.cambiarPassword(7L, "Clave2026#segura", "Clave2026#segura"),
+                "PASSWORD_REPETIDA");
+    }
+
+    @Test
+    void rejectsANewPasswordThatBreaksThePolicy() {
+        usuarioQueDebeCambiar();
+        when(encoder.matches("Clave2026#segura", "hash-actual")).thenReturn(true);
+
+        assertCodigo(() -> servicio.cambiarPassword(7L, "Clave2026#segura", "corta"), "PASSWORD_INSEGURA");
     }
 }

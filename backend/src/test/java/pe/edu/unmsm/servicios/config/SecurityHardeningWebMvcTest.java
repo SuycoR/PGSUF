@@ -116,7 +116,7 @@ class SecurityHardeningWebMvcTest {
         tokenAdmin = jwtService.generar(mockUsuario(2L, "admin@unmsm.edu.pe", "ADMIN"));
 
         when(authService.perfil(1L))
-                .thenReturn(new UsuarioResponse(1L, "Ana", "ana@unmsm.edu.pe", "SOLICITANTE", null, true));
+                .thenReturn(new UsuarioResponse(1L, "Ana", "ana@unmsm.edu.pe", "SOLICITANTE", null, true, false));
         when(usuarioRepository.findAll(any(Pageable.class))).thenReturn(Page.empty());
     }
 
@@ -124,12 +124,12 @@ class SecurityHardeningWebMvcTest {
     void publicEndpointReturnsOwaspSecurityHeaders() throws Exception {
         when(authService.login(any(LoginRequest.class)))
                 .thenReturn(new LoginResponse("jwt-token",
-                        new UsuarioResponse(1L, "Ana", "ana.headers@unmsm.edu.pe", "SOLICITANTE", null, true)));
+                        new UsuarioResponse(1L, "Ana", "ana.headers@unmsm.edu.pe", "SOLICITANTE", null, true, false)));
 
         ResultActions result = mvc.perform(post("/api/auth/login")
                         .secure(true)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"correo\":\"ana.headers@unmsm.edu.pe\",\"password\":\"Clave12345\"}"))
+                        .content("{\"correo\":\"ana.headers@unmsm.edu.pe\",\"password\":\"Clave2026#segura\"}"))
                 .andExpect(status().isOk());
 
         assertSecurityHeaders(result)
@@ -238,7 +238,7 @@ class SecurityHardeningWebMvcTest {
 
         when(authService.login(any(LoginRequest.class)))
                 .thenReturn(new LoginResponse("jwt-token",
-                        new UsuarioResponse(1L, "Ana", correo, "SOLICITANTE", null, true)));
+                        new UsuarioResponse(1L, "Ana", correo, "SOLICITANTE", null, true, false)));
         performLogin(correo, "buena")
                 .andExpect(status().isOk());
     }
@@ -252,7 +252,7 @@ class SecurityHardeningWebMvcTest {
                 .thenThrow(new BusinessException(HttpStatus.UNAUTHORIZED, "CREDENCIALES_INVALIDAS",
                         "Credenciales inválidas", "Correo o contraseña incorrectos."))
                 .thenReturn(new LoginResponse("jwt-token",
-                        new UsuarioResponse(1L, "Ana", correo, "SOLICITANTE", null, true)))
+                        new UsuarioResponse(1L, "Ana", correo, "SOLICITANTE", null, true, false)))
                 .thenThrow(new BusinessException(HttpStatus.UNAUTHORIZED, "CREDENCIALES_INVALIDAS",
                         "Credenciales inválidas", "Correo o contraseña incorrectos."))
                 .thenThrow(new BusinessException(HttpStatus.UNAUTHORIZED, "CREDENCIALES_INVALIDAS",

@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record CrearUsuarioRequest(
         @NotBlank(message = "es obligatorio") @Size(max = 120, message = "admite hasta 120 caracteres") String nombre,
         @NotBlank(message = "es obligatorio") @Email(message = "no es un correo válido") @Size(max = 120, message = "admite hasta 120 caracteres") String correo,
-        @NotBlank(message = "es obligatoria") @Size(min = 8, max = 72, message = "debe tener entre 8 y 72 caracteres") String password,
+        @NotBlank(message = "es obligatoria") String password,
         @NotBlank(message = "es obligatorio") String rol,
         Integer areaId) {
 }

@@ -44,6 +44,10 @@ public class Usuario {
     @Column(nullable = false)
     private boolean activo = true;
 
+    /** True while the user still has the password someone else chose for them. */
+    @Column(name = "debe_cambiar_password", nullable = false)
+    private boolean debeCambiarPassword;
+
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
@@ -51,11 +55,17 @@ public class Usuario {
     }
 
     public Usuario(String nombre, String correo, String passwordHash, Rol rol, Area area) {
+        this(nombre, correo, passwordHash, rol, area, false);
+    }
+
+    public Usuario(String nombre, String correo, String passwordHash, Rol rol, Area area,
+            boolean debeCambiarPassword) {
         this.nombre = nombre;
         this.correo = correo;
         this.passwordHash = passwordHash;
         this.rol = rol;
         this.area = area;
+        this.debeCambiarPassword = debeCambiarPassword;
         this.fechaCreacion = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
     }
 
@@ -87,6 +97,10 @@ public class Usuario {
         return activo;
     }
 
+    public boolean isDebeCambiarPassword() {
+        return debeCambiarPassword;
+    }
+
     public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
     }
@@ -105,6 +119,16 @@ public class Usuario {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    /** The user chose this password themselves, so the forced change is done. */
+    public void cambiarPassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.debeCambiarPassword = false;
+    }
+
+    public void exigirCambioPassword() {
+        this.debeCambiarPassword = true;
     }
 
     public void actualizar(String nombre, Rol rol, Area area) {

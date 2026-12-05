@@ -64,8 +64,8 @@ describe('LoginPage', () => {
       </AuthProvider>,
     );
 
-    await userEvent.type(screen.getByLabelText('Correo institucional'), 'sup1@unmsm.edu.pe');
-    await userEvent.type(screen.getByLabelText('Contraseña'), 'Supervisor1');
+    await userEvent.type(screen.getByLabelText(/Correo institucional/), 'sup1@unmsm.edu.pe');
+    await userEvent.type(screen.getByLabelText(/Contraseña/), 'Clave2026#segura');
     await userEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
 
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
@@ -79,8 +79,8 @@ describe('LoginPage', () => {
     )));
     renderLogin();
 
-    await userEvent.type(screen.getByLabelText('Correo institucional'), 'ana@unmsm.edu.pe');
-    await userEvent.type(screen.getByLabelText('Contraseña'), 'incorrecta');
+    await userEvent.type(screen.getByLabelText(/Correo institucional/), 'ana@unmsm.edu.pe');
+    await userEvent.type(screen.getByLabelText(/Contraseña/), 'incorrecta');
     await userEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Credenciales inválidas');

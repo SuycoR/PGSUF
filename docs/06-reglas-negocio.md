@@ -24,6 +24,8 @@ Cada regla tiene un número fijo (RN-xx) para citarla en historias, código y pr
 | RN-18 | Registro público | `AuthService` |
 | RN-19 | Usuario inactivo | `AuthService` |
 | RN-20 | Visibilidad | `SolicitudService`, `ReservaService` |
+| RN-21 | Política de contraseñas | `PoliticaPassword` |
+| RN-22 | Cambio de contraseña en el primer ingreso | `UsuarioService` |
 
 ---
 
@@ -175,3 +177,36 @@ Un usuario con `activo = false` no puede iniciar sesión. Se responde el mismo e
 | ADMIN | Todo |
 
 Si un usuario pide una solicitud o reserva que no puede ver → 404 (no se revela que existe).
+
+## RN-21 — Política de contraseñas
+
+Se aplica en **todos** los caminos que fijan una contraseña: registro público, alta y edición por el administrador, y cambio propio. Vive en una sola clase, `PoliticaPassword`, y el frontend la replica en `src/auth/politicaPassword.ts` solo para avisar antes de enviar: el backend es el que decide.
+
+Una contraseña es aceptable si cumple todo lo siguiente:
+
+| # | Regla | Motivo |
+|---|---|---|
+| 1 | Entre 12 y 72 caracteres | 12 por NIST SP 800-63B; 72 porque BCrypt ignora lo que pase de 72 bytes |
+| 2 | Al menos una mayúscula, una minúscula, un número y un símbolo | Símbolo = cualquier carácter que no sea letra, número ni espacio |
+| 3 | No contiene el nombre ni el correo del usuario | Se comparan fragmentos de 4 caracteres o más, sin acentos y sin distinguir mayúsculas; el correo se compara completo y también la parte anterior a `@` |
+| 4 | No está en la lista de contraseñas comunes | Se compara también quitando símbolos, así que `Admin123!` cae por `admin123` |
+
+Si no cumple → **422 `PASSWORD_INSEGURA`**, con el detalle enumerando **todas** las reglas incumplidas, no solo la primera. Es una regla de negocio, no validación de formato: por eso 422 y no 400.
+
+> Subir el mínimo no invalida las contraseñas ya guardadas: los hashes BCrypt existentes siguen sirviendo. La política solo actúa al crear o al cambiar.
+
+## RN-22 — Cambio de contraseña en el primer ingreso
+
+`usuario.debe_cambiar_password` es `true` mientras la contraseña la haya elegido alguien que no es el dueño de la cuenta:
+
+| Caso | `debe_cambiar_password` |
+|---|---|
+| Registro público (`POST /api/auth/registro`) | `false`: el usuario eligió su contraseña |
+| Alta por el administrador (`POST /api/admin/usuarios`) | `true` |
+| Edición por el administrador con contraseña nueva (`PUT /api/admin/usuarios/{id}`) | `true` |
+| Administrador inicial creado al arrancar (`AdminInicialRunner`) | `true`: la contraseña viene de una variable de entorno y puede ser compartida |
+| Cambio propio (`PUT /api/usuarios/me/password`) | pasa a `false` |
+
+El cambio propio **siempre pide la contraseña actual**, de modo que un token robado por sí solo no sirve para dejar al dueño fuera de su cuenta; y la nueva tiene que ser distinta de la actual (422 `PASSWORD_REPETIDA`).
+
+El bloqueo mientras la bandera está activa se aplica **en el frontend** (`AppLayout` redirige a `/cambiar-password`). Los endpoints siguen respondiendo con normalidad: es una decisión de alcance, no una garantía del backend.

@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 
 import { ApiError, apiFetch } from '../api/client';
+import { tomarMotivoCierre } from '../auth/sessionStorage';
 import type { Sesion } from '../auth/types';
 import { useAuth } from '../auth/useAuth';
+import { CampoPassword } from '../components/CampoPassword';
 import { inicioPara } from '../routes/menu';
 import './LoginPage.css';
 import { validarLogin, type ErroresLogin } from './validarLogin';
@@ -13,6 +15,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const mensajeExito = (location.state as { mensaje?: string } | null)?.mensaje;
+  // Read once: explains a session that ended by itself instead of just showing the form again.
+  const [motivoCierre] = useState(() => tomarMotivoCierre());
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
   const [errores, setErrores] = useState<ErroresLogin>({});
@@ -60,6 +64,12 @@ export function LoginPage() {
           </div>
         )}
 
+        {motivoCierre && !errorServidor && (
+          <div className="alerta-error" role="status">
+            {motivoCierre}
+          </div>
+        )}
+
         {errorServidor && (
           <div className="alerta-error" role="alert">
             {errorServidor}
@@ -67,11 +77,14 @@ export function LoginPage() {
         )}
 
         <div className="campo">
-          <label htmlFor="correo">Correo institucional</label>
+          <label htmlFor="correo">
+            Correo institucional<span aria-hidden="true"> *</span>
+          </label>
           <input
             id="correo"
             type="email"
             autoComplete="username"
+            required
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
             aria-invalid={Boolean(errores.correo)}
@@ -84,23 +97,14 @@ export function LoginPage() {
           )}
         </div>
 
-        <div className="campo">
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-invalid={Boolean(errores.password)}
-            aria-describedby={errores.password ? 'password-error' : undefined}
-          />
-          {errores.password && (
-            <span id="password-error" className="campo-error">
-              {errores.password}
-            </span>
-          )}
-        </div>
+        <CampoPassword
+          id="password"
+          label="Contraseña"
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+          error={errores.password}
+        />
 
         <button type="submit" className="btn btn-primario login-boton" disabled={enviando}>
           {enviando ? 'Ingresando…' : 'Ingresar'}

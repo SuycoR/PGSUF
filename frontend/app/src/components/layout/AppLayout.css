@@ -160,3 +160,24 @@
     padding: 1rem;
   }
 }
+
+/* Link to the account's own password change, next to the user name. */
+.layout-cuenta {
+  color: #ffffff;
+  font-size: 0.875rem;
+  text-decoration: underline;
+}
+
+/* Session-expiry warning: above the page content, dismissible. */
+.layout-aviso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.layout-aviso-cerrar {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.875rem;
+}
