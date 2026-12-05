@@ -28,6 +28,9 @@ spring:
     time-zone: America/Lima
 
 server:
+  # Honour X-Forwarded-* from the reverse proxy so getRemoteAddr() is the real client IP
+  # and the login rate limiter keys on the user, not on the nginx container.
+  forward-headers-strategy: framework
   error:
     include-stacktrace: never
     include-message: never

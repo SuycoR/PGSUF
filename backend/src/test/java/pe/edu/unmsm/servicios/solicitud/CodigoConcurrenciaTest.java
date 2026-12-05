@@ -43,7 +43,7 @@ class CodigoConcurrenciaTest {
 
     @BeforeEach
     void setUp() {
-        usuarioId = usuarioService.crear("Concurrencia", "concurrencia@unmsm.edu.pe", "Clave12345", "SOLICITANTE", null)
+        usuarioId = usuarioService.crear("Concurrencia", "concurrencia@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null)
                 .getId();
     }
 

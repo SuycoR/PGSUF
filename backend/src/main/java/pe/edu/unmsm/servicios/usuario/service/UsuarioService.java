@@ -4,6 +4,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pe.edu.unmsm.servicios.auth.password.PoliticaPassword;
 import pe.edu.unmsm.servicios.catalogo.entity.Area;
 import pe.edu.unmsm.servicios.catalogo.entity.Rol;
 import pe.edu.unmsm.servicios.catalogo.repository.AreaRepository;
@@ -32,6 +33,17 @@ public class UsuarioService {
 
     @Transactional
     public Usuario crear(String nombre, String correo, String password, String rolNombre, Integer areaId) {
+        return crear(nombre, correo, password, rolNombre, areaId, false);
+    }
+
+    /**
+     * RNF-01: every creation path validates the password against the same policy.
+     * {@code debeCambiarPassword} is true when somebody else chose the password, so the
+     * user has to replace it on first sign-in.
+     */
+    @Transactional
+    public Usuario crear(String nombre, String correo, String password, String rolNombre, Integer areaId,
+            boolean debeCambiarPassword) {
         String correoNormalizado = Correos.normalizar(correo);
         if (usuarioRepository.existsByCorreo(correoNormalizado)) {
             throw BusinessException.conflict("CORREO_DUPLICADO", "Correo ya registrado",
@@ -42,8 +54,10 @@ public class UsuarioService {
                 .orElseThrow(() -> BusinessException.unprocessable("ROL_INVALIDO", "Rol inválido",
                         "El rol '" + rolNombre + "' no existe."));
         Area area = resolverArea(rol, areaId);
+        PoliticaPassword.validar(password, correoNormalizado, nombre);
 
-        Usuario usuario = new Usuario(nombre.trim(), correoNormalizado, passwordEncoder.encode(password), rol, area);
+        Usuario usuario = new Usuario(nombre.trim(), correoNormalizado, passwordEncoder.encode(password), rol, area,
+                debeCambiarPassword);
         return usuarioRepository.save(usuario);
     }
 
@@ -70,8 +84,33 @@ public class UsuarioService {
 
         usuario.actualizar(nombre.trim(), rol, area);
         if (password != null && !password.isBlank()) {
+            PoliticaPassword.validar(password, correoNormalizado, nombre);
+            // Somebody else chose it, so the user has to replace it on the next sign-in.
             usuario.setPasswordHash(passwordEncoder.encode(password));
+            usuario.exigirCambioPassword();
         }
+        return usuarioRepository.save(usuario);
+    }
+
+    /**
+     * RNF-01: password change for the authenticated user. The current password is always
+     * required, so a stolen token on its own cannot lock the owner out of their account.
+     */
+    @Transactional
+    public Usuario cambiarPassword(Long id, String passwordActual, String passwordNueva) {
+        Usuario usuario = obtenerPorId(id);
+
+        if (!passwordEncoder.matches(passwordActual, usuario.getPasswordHash())) {
+            throw BusinessException.unprocessable("PASSWORD_ACTUAL_INVALIDA", "Contraseña actual incorrecta",
+                    "La contraseña actual no coincide.");
+        }
+        if (passwordEncoder.matches(passwordNueva, usuario.getPasswordHash())) {
+            throw BusinessException.unprocessable("PASSWORD_REPETIDA", "Contraseña repetida",
+                    "La nueva contraseña debe ser distinta de la actual.");
+        }
+        PoliticaPassword.validar(passwordNueva, usuario.getCorreo(), usuario.getNombre());
+
+        usuario.cambiarPassword(passwordEncoder.encode(passwordNueva));
         return usuarioRepository.save(usuario);
     }
 

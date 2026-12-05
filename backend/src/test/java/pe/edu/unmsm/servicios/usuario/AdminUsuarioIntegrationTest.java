@@ -34,8 +34,8 @@ class AdminUsuarioIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        tokenAdmin = jwtService.generar(usuarioService.crear("Admin", "admin.test@unmsm.edu.pe", "Admin12345", "ADMIN", null));
-        tokenSolicitante = jwtService.generar(usuarioService.crear("Ana", "ana@unmsm.edu.pe", "Estudiante1", "SOLICITANTE", null));
+        tokenAdmin = jwtService.generar(usuarioService.crear("Admin", "admin.test@unmsm.edu.pe", "Clave2026#segura", "ADMIN", null));
+        tokenSolicitante = jwtService.generar(usuarioService.crear("Ana", "ana@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null));
     }
 
     private ResultActions crear(String token, String body) throws Exception {
@@ -48,7 +48,7 @@ class AdminUsuarioIntegrationTest {
 
     private static String usuario(String correo, String rol, Integer areaId) {
         return """
-                {"nombre":"Usuario %s","correo":"%s","password":"Clave12345","rol":"%s","areaId":%s}"""
+                {"nombre":"Usuario %s","correo":"%s","password":"Clave2026#segura","rol":"%s","areaId":%s}"""
                 .formatted(rol, correo, rol, areaId);
     }
 

@@ -40,8 +40,8 @@ class NotificacionIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        ana = usuarioService.crear("Ana", "ana.noti@unmsm.edu.pe", "Clave12345", "SOLICITANTE", null);
-        beto = usuarioService.crear("Beto", "beto.noti@unmsm.edu.pe", "Clave12345", "SOLICITANTE", null);
+        ana = usuarioService.crear("Ana", "ana.noti@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null);
+        beto = usuarioService.crear("Beto", "beto.noti@unmsm.edu.pe", "Clave2026#segura", "SOLICITANTE", null);
         tokenAna = jwt.generar(ana);
         tokenBeto = jwt.generar(beto);
     }

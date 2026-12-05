@@ -55,8 +55,9 @@ public class AdminUsuarioController {
             @ApiResponse(responseCode = "422", description = "Área obligatoria para técnico/personal o no permitida para solicitante/supervisor (RN-10)")
     })
     public ResponseEntity<UsuarioResponse> crear(@Valid @RequestBody CrearUsuarioRequest request) {
+        // The administrator chooses the first password, so the user must replace it on first sign-in.
         Usuario usuario = usuarioService.crear(request.nombre(), request.correo(), request.password(),
-                request.rol(), request.areaId());
+                request.rol(), request.areaId(), true);
         return ResponseEntity.created(URI.create("/api/admin/usuarios/" + usuario.getId()))
                 .body(UsuarioResponse.de(usuario));
     }

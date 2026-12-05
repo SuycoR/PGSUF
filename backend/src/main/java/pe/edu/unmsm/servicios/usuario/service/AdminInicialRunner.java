@@ -52,7 +52,8 @@ public class AdminInicialRunner implements ApplicationRunner {
                     "ADMIN_PASSWORD is too weak for production: use at least " + LONGITUD_MINIMA_PROD + " characters");
         }
 
-        usuarioService.crear("Administrador", email, password, Rol.ADMIN, null);
-        log.info("Initial administrator created: {}", email);
+        // The password comes from the environment and may be a shared default, so it must be replaced.
+        usuarioService.crear("Administrador", email, password, Rol.ADMIN, null, true);
+        log.info("Initial administrator created: {} (must change password on first sign-in)", email);
     }
 }
