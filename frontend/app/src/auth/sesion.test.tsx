@@ -85,7 +85,7 @@ describe('expiración de la sesión', () => {
     renderApp();
 
     await act(async () => {
-      await Promise.resolve();
+      vi.advanceTimersByTime(0);
     });
 
     expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
