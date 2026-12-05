@@ -18,6 +18,8 @@ import pe.edu.unmsm.servicios.usuario.repository.UsuarioRepository;
 
 class AdminInicialRunnerTest {
 
+    private static final String PASSWORD_VALIDA = "Clave2026#segura";
+
     private final UsuarioRepository usuarios = mock(UsuarioRepository.class);
     private final UsuarioService usuarioService = mock(UsuarioService.class);
 
@@ -31,17 +33,17 @@ class AdminInicialRunnerTest {
 
     @Test
     void createsTheAdministratorWhenNoneExists() {
-        runner("admin@unmsm.edu.pe", "admin", "dev").run(null);
+        runner("admin@unmsm.edu.pe", PASSWORD_VALIDA, "dev").run(null);
 
         // true: the environment chose this password, so the administrator must replace it on first sign-in.
-        verify(usuarioService).crear("Administrador", "admin@unmsm.edu.pe", "admin", "ADMIN", null, true);
+        verify(usuarioService).crear("Administrador", "admin@unmsm.edu.pe", PASSWORD_VALIDA, "ADMIN", null, true);
     }
 
     @Test
     void doesNothingWhenAnAdministratorAlreadyExists() {
         when(usuarios.existsByRolNombre("ADMIN")).thenReturn(true);
 
-        runner("admin@unmsm.edu.pe", "admin", "dev").run(null);
+        runner("admin@unmsm.edu.pe", PASSWORD_VALIDA, "dev").run(null);
 
         verify(usuarioService, never()).crear(any(), any(), any(), any(), any(), anyBoolean());
     }
@@ -57,7 +59,23 @@ class AdminInicialRunnerTest {
     void refusesAWeakPasswordInProduction() {
         assertThatThrownBy(() -> runner("admin@unmsm.edu.pe", "admin", "prod").run(null))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("too weak");
+                .hasMessageContaining("RN-21");
+        verify(usuarioService, never()).crear(any(), any(), any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    void outsideProductionAWeakPasswordIsReportedWithoutStoppingTheApplication() {
+        // The policy is checked before creating the user: otherwise the exception would escape
+        // from the runner and the application would not start at all (e.g. ADMIN_PASSWORD=Admin123!).
+        runner("admin@unmsm.edu.pe", "Admin123!", "dev").run(null);
+
+        verify(usuarioService, never()).crear(any(), any(), any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    void refusesAPasswordThatContainsTheAdministratorEmail() {
+        runner("admin@unmsm.edu.pe", "Admin2026#clave", "dev").run(null);
+
         verify(usuarioService, never()).crear(any(), any(), any(), any(), any(), anyBoolean());
     }
 }

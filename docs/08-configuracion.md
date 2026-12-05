@@ -31,7 +31,7 @@
 | `LOGIN_WINDOW_MINUTES` | `15` | Ventana en minutos para el conteo de intentos fallidos de login |
 | `UPLOAD_DIR` | `./uploads` | Carpeta de evidencias |
 | `ADMIN_EMAIL` | — | Correo del administrador inicial |
-| `ADMIN_PASSWORD` | — | Contraseña del administrador inicial |
+| `ADMIN_PASSWORD` | — | Contraseña del administrador inicial. Debe cumplir RN-21 y se cambia en el primer ingreso (RN-22) |
 | `SPRING_PROFILES_ACTIVE` | `dev` | `dev`, `test` o `prod` |
 
 `.env.example`:

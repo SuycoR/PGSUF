@@ -38,7 +38,9 @@ flowchart LR
 | `CORS_ALLOW_CREDENTIALS`| `false` | `false` | `false` |
 | `UPLOAD_DIR` | `./uploads` | `./uploads` | `/app/uploads` |
 | `ADMIN_EMAIL` | `admin@unmsm.edu.pe` | `admin@unmsm.edu.pe` | `admin@unmsm.edu.pe` |
-| `ADMIN_PASSWORD` | `Admin123!` | `Admin123!` | *(Contraseña robusta inicial)* |
+| `ADMIN_PASSWORD` | *(debe cumplir RN-21)* | *(debe cumplir RN-21)* | *(debe cumplir RN-21; secreto gestionado en Cloud)* |
+
+> **`ADMIN_PASSWORD` tiene que cumplir la política de contraseñas** ([RN-21](06-reglas-negocio.md#rn-21--política-de-contraseñas)): 12 caracteres o más, con mayúscula, minúscula, número y símbolo, y sin contener el correo del administrador. Valores como `Admin123!` ya **no** se aceptan. En el perfil `prod` el arranque falla si no cumple; en `dev` y `test` el administrador inicial no se crea y queda un `ERROR` en el log. Además hay que cambiarla en el primer ingreso ([RN-22](06-reglas-negocio.md#rn-22--cambio-de-contraseña-en-el-primer-ingreso)).
 
 ---
 
@@ -73,7 +75,7 @@ flowchart LR
 1. Instalar Docker y Docker Compose en el servidor.
 2. Clonar el repositorio:
    ```bash
-   git clone https://github.com/alejpaa/PGSUF.git
+   git clone https://github.com/SuycoR/PGSUF.git
    cd PGSUF
    ```
 3. Configurar `.env` con las credenciales de producción y el dominio HTTPS en `CORS_ALLOWED_ORIGINS`.
@@ -108,4 +110,5 @@ Tras iniciar los servicios en producción, validar:
    ```
 3. **Flujo de Acceso:**
    - Iniciar sesión con el usuario `admin@unmsm.edu.pe` configurado.
+   - El sistema exige cambiar la contraseña en el primer ingreso (RN-22): elegir una nueva en `/cambiar-password`.
    - Navegar a `/admin` para gestionar catálogos y usuarios.
