@@ -82,6 +82,23 @@ flowchart LR
 4. Configurar Nginx / Traefik / Certbot en el host para terminar SSL (HTTPS automático Let's Encrypt).
 5. Ejecutar `docker compose up -d --build`.
 
+
+### Opción C: Frontend en Vercel con el backend aparte
+
+Es la configuración que el repositorio tiene conectada hoy (proyecto `pgsuf` en la cuenta de Vercel del equipo). **Vercel solo sirve el frontend**: el backend y MySQL tienen que estar desplegados en otro sitio y ser accesibles por HTTPS desde el navegador.
+
+| Ajuste | Valor |
+|---|---|
+| Root Directory | `frontend/app` (el repositorio no tiene `package.json` en la raíz) |
+| Build Command | `npm run build` (por defecto) |
+| Output Directory | `dist` (por defecto) |
+| Variable de entorno | `VITE_API_URL` = `https://<backend>/api` |
+
+- **`frontend/app/vercel.json` es obligatorio.** Reescribe todas las rutas a `index.html`; sin eso, abrir o recargar `/login`, `/solicitudes` o cualquier ruta distinta de `/` devuelve el 404 de Vercel, porque el enrutado es del lado del cliente. Es el equivalente del `try_files $uri $uri/ /index.html` que hace `nginx.conf` en el despliegue con Docker.
+- **Sin `VITE_API_URL`** el cliente pide `/api/...` en relativo ([`src/api/client.ts`](../frontend/app/src/api/client.ts)) y en Vercel no hay nada detrás de `/api`: la aplicación carga pero no se puede iniciar sesión.
+- El backend debe incluir el dominio real de Vercel en `CORS_ALLOWED_ORIGINS`, y ese dominio se consulta en el panel de Vercel (**Settings → Domains**). No se asume: el alias `<proyecto>.vercel.app` no siempre queda asignado.
+- Los despliegues y su URL pertenecen a la cuenta de Vercel que importó el proyecto. Quien no sea miembro de esa cuenta recibe un **404** al abrir el panel, aunque tenga permiso de escritura en GitHub.
+
 ### Opción B: Despliegue en PaaS (Render / Railway)
 - **Base de Datos:** Crear un servicio gestionado de MySQL.
 - **Backend Service:**
