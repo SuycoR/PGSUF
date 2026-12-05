@@ -225,3 +225,215 @@ a {
     white-space: normal;
   }
 }
+
+/* ===========================================================================
+ * Shared layer: everything used by more than one page lives here, not in a
+ * page stylesheet. Before this, /reservas and /dashboard borrowed nine classes
+ * from Solicitudes.css without importing it, and .vacio, .paginacion,
+ * .btn-pequeno and .btn-peligro were each defined twice.
+ * ======================================================================== */
+
+/* Buttons ---------------------------------------------------------------- */
+a.btn {
+  text-decoration: none;
+}
+
+.btn-secundario {
+  background: var(--color-fondo-alt);
+  border-color: var(--color-borde);
+  color: var(--color-primario);
+}
+
+.btn-secundario:hover {
+  background: #e9edf4;
+  border-color: var(--color-primario);
+}
+
+.btn-peligro {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.btn-peligro:hover {
+  background: #fdecea;
+}
+
+.btn-pequeno {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+/* Page header ------------------------------------------------------------ */
+.encabezado-pagina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.encabezado-pagina h1 {
+  margin: 0;
+}
+
+/* Filters ---------------------------------------------------------------- */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.filtros .campo {
+  min-width: 200px;
+}
+
+/* Tables ----------------------------------------------------------------- */
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+/* The container scrolls sideways, so it has to be reachable with the keyboard. */
+.tabla-contenedor:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+/* The request code must stay on one line (SOL-2026-0001). */
+.tabla td:first-child {
+  white-space: nowrap;
+}
+
+.tabla th {
+  background: var(--color-fondo-alt);
+  color: var(--color-primario);
+  font-weight: 600;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Empty, loading and error states ---------------------------------------- */
+.vacio {
+  color: var(--color-texto-suave);
+}
+
+.estado-bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-fondo-alt);
+}
+
+.estado-bloque p {
+  margin: 0;
+}
+
+/* Skeleton: a grey block that pulses while the real content loads. */
+.esqueleto {
+  display: block;
+  height: 1rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e6eaf1 25%, #f2f5f9 50%, #e6eaf1 75%);
+  background-size: 200% 100%;
+  animation: esqueleto-brillo 1.4s ease-in-out infinite;
+}
+
+.esqueleto-fila {
+  height: 2.4rem;
+  margin-bottom: 0.5rem;
+}
+
+@keyframes esqueleto-brillo {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Honour the system setting: no pulsing for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto {
+    animation: none;
+  }
+}
+
+/* Pagination ------------------------------------------------------------- */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.paginacion-total {
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Mobile ----------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .filtros .campo {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .encabezado-pagina {
+    align-items: flex-start;
+  }
+
+  .tabla th,
+  .tabla td {
+    padding: 0.55rem 0.6rem;
+  }
+}
+
+/* Visible only to screen readers: table captions and loading announcements. */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tarjeta-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.tarjeta-cabecera h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}

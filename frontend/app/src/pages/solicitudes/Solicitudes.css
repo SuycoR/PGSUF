@@ -1,24 +1,5 @@
-.encabezado-pagina {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-.encabezado-pagina h1 {
-  margin: 0;
-}
-
-a.btn {
-  text-decoration: none;
-}
-
-.btn-pequeno {
-  padding: 0.3rem 0.75rem;
-  font-size: 0.9rem;
-}
+/* Only what belongs to this screen: the shared button, header, filter, table,
+ * empty-state and pagination rules live in src/styles/theme.css. */
 
 /* Form */
 .formulario-solicitud {
@@ -60,62 +41,6 @@ a.btn {
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--color-borde);
   overflow-wrap: anywhere;
-}
-
-/* List */
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.filtros .campo {
-  min-width: 200px;
-}
-
-.tabla-contenedor {
-  overflow-x: auto;
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio);
-}
-
-.tabla {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.tabla th,
-.tabla td {
-  padding: 0.7rem 0.9rem;
-  text-align: left;
-  border-bottom: 1px solid var(--color-borde);
-}
-
-/* The request code must stay on one line (SOL-2026-0001). */
-.tabla td:first-child {
-  white-space: nowrap;
-}
-
-.tabla th {
-  background: var(--color-fondo-alt);
-  color: var(--color-primario);
-  font-weight: 600;
-}
-
-.tabla tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.vacio {
-  color: var(--color-texto-suave);
-}
-
-.paginacion {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 1rem;
 }
 
 /* Detail */
@@ -200,15 +125,6 @@ a.btn {
   margin-top: 0.75rem;
 }
 
-.btn-peligro {
-  border-color: var(--color-error);
-  color: var(--color-error);
-}
-
-.btn-peligro:hover {
-  background: #fdecea;
-}
-
 .subida-evidencias {
   margin-top: 1rem;
   padding-top: 1rem;
@@ -270,7 +186,4 @@ a.btn {
     grid-template-columns: 1fr;
   }
 
-  .filtros .campo {
-    flex: 1 1 100%;
-  }
 }

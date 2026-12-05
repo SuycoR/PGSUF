@@ -181,3 +181,24 @@
   padding: 0.3rem 0.8rem;
   font-size: 0.875rem;
 }
+
+/* The bell: these two classes were used in the markup but had no rules at all. */
+.layout-campana-icono {
+  flex: none;
+}
+
+/* On a phone the icon is enough; the word would push the user name out of the header. */
+@media (max-width: 768px) {
+  .layout-notificaciones-texto,
+  .layout-cuenta {
+    display: none;
+  }
+
+  .layout-usuario {
+    gap: 0.6rem;
+  }
+
+  .layout-header {
+    padding: 0 0.9rem;
+  }
+}

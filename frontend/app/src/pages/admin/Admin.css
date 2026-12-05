@@ -1,3 +1,8 @@
+/* Only what belongs to this screen: the shared button, header, filter, table,
+ * empty-state and pagination rules live in src/styles/theme.css.
+ * .btn-peligro used to be redefined here with a filled background, so the same
+ * class looked different depending on the CSS bundle order. */
+
 .admin-seccion {
   display: flex;
   flex-direction: column;
@@ -101,16 +106,6 @@
 .btn-sm {
   padding: 0.35rem 0.75rem;
   font-size: 0.85rem;
-}
-
-.btn-peligro {
-  background: #fdecea;
-  border-color: #f5c2c7;
-  color: var(--color-error);
-}
-
-.btn-peligro:hover {
-  background: #f8d7da;
 }
 
 .badge-activo {

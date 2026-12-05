@@ -1,3 +1,6 @@
+/* Only what belongs to this screen: the shared button, header, filter, table,
+ * empty-state and pagination rules live in src/styles/theme.css. */
+
 .notificaciones-encabezado {
   display: flex;
   align-items: center;
@@ -79,22 +82,4 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.notificacion-acciones .btn-pequeno,
-.paginacion .btn-pequeno {
-  padding: 0.3rem 0.75rem;
-  font-size: 0.9rem;
-}
-
-.vacio {
-  color: var(--color-texto-suave);
-}
-
-.paginacion {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 1rem;
 }
