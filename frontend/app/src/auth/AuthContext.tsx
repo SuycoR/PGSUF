@@ -63,16 +63,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    // Both are timers, including the warning that is already due: setting the state
+    // synchronously here would trigger a cascading render.
+    const esperaDelAviso = Math.max(0, restante - AVISO_PREVIO_MS);
     const temporizadores = [
       window.setTimeout(() => cerrarSesion(MOTIVO_EXPIRADA), restante),
+      window.setTimeout(() => setAvisoExpiracion(AVISO), esperaDelAviso),
     ];
-    if (restante > AVISO_PREVIO_MS) {
-      temporizadores.push(
-        window.setTimeout(() => setAvisoExpiracion(AVISO), restante - AVISO_PREVIO_MS),
-      );
-    } else {
-      setAvisoExpiracion(AVISO);
-    }
     return () => temporizadores.forEach(window.clearTimeout);
   }, [sesion, cerrarSesion]);
 
