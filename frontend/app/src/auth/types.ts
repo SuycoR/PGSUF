@@ -8,6 +8,8 @@ export interface Usuario {
   correo: string;
   rol: Rol;
   areaId: number | null;
+  /** True while the user still has a password somebody else chose for them. */
+  debeCambiarPassword?: boolean;
 }
 
 export interface Sesion {

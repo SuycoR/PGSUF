@@ -4,6 +4,8 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { ApiError, apiFetch } from '../api/client';
 import type { Usuario } from '../auth/types';
 import { useAuth } from '../auth/useAuth';
+import { CampoPassword } from '../components/CampoPassword';
+import { MedidorFortaleza } from '../components/MedidorFortaleza';
 import { inicioPara } from '../routes/menu';
 import './LoginPage.css';
 import { validarRegistro, type ErroresRegistro } from './validarRegistro';
@@ -20,7 +22,9 @@ export function RegistroPage() {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmacion, setConfirmacion] = useState('');
   const [errores, setErrores] = useState<ErroresRegistro>({});
+  const [tocados, setTocados] = useState<Record<string, boolean>>({});
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -28,11 +32,17 @@ export function RegistroPage() {
     return <Navigate to={inicioPara(usuario.rol)} replace />;
   }
 
+  // Live validation, but a field only complains once the user has left it or tried to send.
+  const enVivo = validarRegistro(nombre, correo, password, confirmacion);
+  const visible = (campo: keyof ErroresRegistro) =>
+    errores[campo] ?? (tocados[campo] ? enVivo[campo] : undefined);
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorServidor(null);
+    setTocados({ nombre: true, correo: true, password: true, confirmacion: true });
 
-    const encontrados = validarRegistro(nombre, correo, password);
+    const encontrados = validarRegistro(nombre, correo, password, confirmacion);
     setErrores(encontrados);
     if (Object.keys(encontrados).length > 0) {
       return;
@@ -55,6 +65,9 @@ export function RegistroPage() {
           }
         }
         setErrores(delServidor);
+      } else if (error instanceof ApiError && error.codigo === 'PASSWORD_INSEGURA') {
+        // The policy is a business rule, so it arrives as 422 instead of a field error.
+        setErrores({ password: error.message });
       }
       setErrorServidor(error instanceof ApiError ? error.message : 'Ocurrió un error inesperado.');
     } finally {
@@ -75,47 +88,65 @@ export function RegistroPage() {
         )}
 
         <div className="campo">
-          <label htmlFor="nombre">Nombre completo</label>
+          <label htmlFor="nombre">
+            Nombre completo<span aria-hidden="true"> *</span>
+          </label>
           <input
             id="nombre"
             autoComplete="name"
+            required
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            aria-invalid={Boolean(errores.nombre)}
-            aria-describedby={errores.nombre ? 'nombre-error' : undefined}
+            onBlur={() => setTocados((previo) => ({ ...previo, nombre: true }))}
+            aria-invalid={Boolean(visible('nombre'))}
+            aria-describedby={visible('nombre') ? 'nombre-error' : undefined}
           />
-          {errores.nombre && <span id="nombre-error" className="campo-error">{errores.nombre}</span>}
+          {visible('nombre') && <span id="nombre-error" className="campo-error">{visible('nombre')}</span>}
         </div>
 
         <div className="campo">
-          <label htmlFor="correo">Correo institucional</label>
+          <label htmlFor="correo">
+            Correo institucional<span aria-hidden="true"> *</span>
+          </label>
           <input
             id="correo"
             type="email"
             autoComplete="email"
+            required
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
-            aria-invalid={Boolean(errores.correo)}
-            aria-describedby={errores.correo ? 'correo-error' : undefined}
+            onBlur={() => setTocados((previo) => ({ ...previo, correo: true }))}
+            aria-invalid={Boolean(visible('correo'))}
+            aria-describedby={visible('correo') ? 'correo-error' : undefined}
           />
-          {errores.correo && <span id="correo-error" className="campo-error">{errores.correo}</span>}
+          {visible('correo') && <span id="correo-error" className="campo-error">{visible('correo')}</span>}
         </div>
 
-        <div className="campo">
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-invalid={Boolean(errores.password)}
-            aria-describedby="password-ayuda"
-          />
-          <span id="password-ayuda" className={errores.password ? 'campo-error' : 'campo-ayuda'}>
-            {errores.password ?? 'Entre 8 y 72 caracteres.'}
-          </span>
-        </div>
+        <CampoPassword
+          id="password"
+          label="Contraseña"
+          value={password}
+          onChange={(valor) => {
+            setPassword(valor);
+            setTocados((previo) => ({ ...previo, password: true }));
+          }}
+          autoComplete="new-password"
+          error={visible('password')}
+          ayuda="Al menos 12 caracteres, con mayúscula, minúscula, número y símbolo."
+        />
+        <MedidorFortaleza password={password} correo={correo} nombre={nombre} />
+
+        <CampoPassword
+          id="confirmacion"
+          label="Repita la contraseña"
+          value={confirmacion}
+          onChange={(valor) => {
+            setConfirmacion(valor);
+            setTocados((previo) => ({ ...previo, confirmacion: true }));
+          }}
+          autoComplete="new-password"
+          error={visible('confirmacion')}
+        />
 
         <button type="submit" className="btn btn-primario login-boton" disabled={enviando}>
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
