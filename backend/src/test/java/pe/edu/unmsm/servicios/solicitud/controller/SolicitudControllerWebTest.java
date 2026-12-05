@@ -40,6 +40,7 @@ import pe.edu.unmsm.servicios.solicitud.service.SolicitudService;
 import pe.edu.unmsm.servicios.usuario.controller.UsuarioController;
 import pe.edu.unmsm.servicios.usuario.entity.Usuario;
 import pe.edu.unmsm.servicios.usuario.repository.UsuarioRepository;
+import pe.edu.unmsm.servicios.usuario.service.UsuarioService;
 
 @WebMvcTest(controllers = {SolicitudController.class, UsuarioController.class})
 @ActiveProfiles("test")
@@ -59,6 +60,11 @@ class SolicitudControllerWebTest {
 
     @MockitoBean
     private UsuarioRepository usuarioRepository;
+
+    // UsuarioController is part of this slice for /api/usuarios/tecnicos, and it also exposes
+    // the password change, so its service has to be present for the context to start.
+    @MockitoBean
+    private UsuarioService usuarioService;
 
     private String tokenPara(long id, String correo, String rol) {
         Rol r = org.mockito.Mockito.mock(Rol.class);

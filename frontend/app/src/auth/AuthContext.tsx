@@ -58,20 +58,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (restante === null) {
       return; // A token without "exp" is left to the backend: the 401 above handles it.
     }
-    if (restante <= 0) {
-      cerrarSesion(MOTIVO_EXPIRADA);
-      return;
-    }
-
+    // Everything goes through a timer, even when it is already due: calling setState
+    // synchronously inside the effect would trigger a cascading render.
     const temporizadores = [
-      window.setTimeout(() => cerrarSesion(MOTIVO_EXPIRADA), restante),
+      window.setTimeout(() => cerrarSesion(MOTIVO_EXPIRADA), Math.max(0, restante)),
     ];
-    if (restante > AVISO_PREVIO_MS) {
+    if (restante > 0) {
       temporizadores.push(
-        window.setTimeout(() => setAvisoExpiracion(AVISO), restante - AVISO_PREVIO_MS),
+        window.setTimeout(() => setAvisoExpiracion(AVISO), Math.max(0, restante - AVISO_PREVIO_MS)),
       );
-    } else {
-      setAvisoExpiracion(AVISO);
     }
     return () => temporizadores.forEach(window.clearTimeout);
   }, [sesion, cerrarSesion]);
