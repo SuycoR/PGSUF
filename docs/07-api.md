@@ -27,6 +27,7 @@ La documentación interactiva se genera con springdoc-openapi en `/swagger-ui.ht
 | 404 Not Found | No existe o el usuario no puede verlo (RN-20) |
 | 409 Conflict | Cruce de horario (RN-04); correo ya registrado |
 | 422 Unprocessable Entity | Regla de negocio incumplida: transición no permitida, técnico de otra área, falta adjunto obligatorio |
+| 429 Too Many Requests | Demasiados intentos fallidos de login, o demasiados registros con correo repetido desde la misma IP (RN-21). Incluye `Retry-After` |
 | 500 Internal Server Error | Error inesperado (se registra en el log; al cliente no se le muestra el detalle) |
 
 ## Formato de error
@@ -52,8 +53,8 @@ Roles: `SOL` Solicitante · `TEC` Técnico · `PA` Personal de área · `SUP` Su
 
 | Método | Ruta | Rol | Descripción | HU |
 |---|---|---|---|---|
-| POST | `/api/auth/login` | Público | Devuelve `{ token, usuario }` | HU-01 |
-| POST | `/api/auth/registro` | Público | Crea un usuario `SOLICITANTE` | HU-02 |
+| POST | `/api/auth/login` | Público | Devuelve `{ token, usuario }`; el usuario incluye `debeCambiarPassword` (RN-22) | HU-01 |
+| POST | `/api/auth/registro` | Público | Crea un usuario `SOLICITANTE`. Errores: 409 `CORREO_DUPLICADO`, 422 `PASSWORD_INSEGURA` (RN-21), 429 por IP | HU-02 |
 | GET | `/api/auth/me` | * | Datos del usuario autenticado | HU-03 |
 
 ### Solicitudes
@@ -96,7 +97,13 @@ Roles: `SOL` Solicitante · `TEC` Técnico · `PA` Personal de área · `SUP` Su
 | GET | `/api/catalogos/tipos-solicitud?categoriaId=` | * | Tipos activos de una categoría (incluye `requiereAdjunto`) |
 | GET | `/api/catalogos/prioridades` | * | Prioridades |
 | GET | `/api/catalogos/estados?ambito=` | * | Estados |
-| GET | `/api/usuarios/tecnicos?areaId=` | SUP | Técnicos activos de un área (HU-08) |
+| GET | `/api/usuarios/tecnicos?areaId=` | SUP, ADM | Técnicos activos de un área (HU-08) |
+
+### Cuenta propia
+
+| Método | Ruta | Rol | Descripción |
+|---|---|---|---|
+| PUT | `/api/usuarios/me/password` | * | `{ passwordActual, passwordNueva }`; responde `204`. Errores: 422 `PASSWORD_ACTUAL_INVALIDA`, `PASSWORD_REPETIDA`, `PASSWORD_INSEGURA` (RN-21, RN-22) |
 
 ### Notificaciones
 

@@ -56,6 +56,7 @@ erDiagram
         int rol_id FK
         int area_id FK "obligatorio si TECNICO o PERSONAL_AREA, null si no"
         boolean activo
+        boolean debe_cambiar_password "true si la eligió otra persona (RN-22)"
         datetime fecha_creacion
     }
     CATEGORIA {
@@ -195,6 +196,7 @@ Convenciones comunes:
 | | `rol_id` | INT | No | FK `rol` |
 | | `area_id` | INT | Sí | FK `area`; obligatoriedad según rol (RN-10) |
 | | `activo` | BOOLEAN | No | Default `true` |
+| | `debe_cambiar_password` | BOOLEAN | No | Default `false`; `true` si la contraseña la eligió otra persona (RN-22). Agregada en `V3` |
 | | `fecha_creacion` | DATETIME | No | Default `CURRENT_TIMESTAMP` |
 
 ### Catálogos de solicitudes
